@@ -76,18 +76,41 @@ This skill ensures that any mapping of genomic information to FHIR resources or 
 
 Use this command to perform a crosswalk between two coding/knowledge systems. For example, `/concept-crosswalk SEPIO FHIR` maps SEPIO statement nodes to FHIR resources and elements. Or `/concept-crosswalk HPO SNOMED` maps Human Phenotype Ontology terms to SNOMED CT concepts. Always ensure that the mapping is semantically correct and compliant with the relevant specifications.
 
-**Output format:**
+**Required output artifact:**
+
+After completing the crosswalk, write the full result to a Markdown report file at:
 
 ```
-## Crosswalk: <Source> → <Target>
+crosswalk/reports/<source>-to-<target>-<YYYY-MM-DD>.md
+```
 
-For each mapping, provide the table row followed by an inline example showing the source and target representations:
+Create the `crosswalk/reports/` directory if it does not exist. Then reply to the user with a one-line summary and a clickable link to the report file.
+
+**Report file structure:**
+
+```markdown
+# Crosswalk: <Source> → <Target>
+
+**FHIR Version:** R4 / R5 (state explicitly)
+**Date:** YYYY-MM-DD
+**URLs fetched:**
+- <url1>
+- <url2>
+
+---
+
+## Mapping Table
 
 | Source Concept | Source Path | Target FHIR Path | Mapping Type | Confidence | Notes / Loss of Meaning |
 |----------------|-------------|------------------|--------------|------------|--------------------------|
 | ConceptName    | source:path | Target.path      | exact/partial/approximate/unmappable | high/medium/low | ... |
 
-**Example:**
+---
+
+## Inline Examples
+
+For each mapping row that benefits from a concrete example, include a fenced JSON block:
+
 ```json
 // Source
 { "type": "SourceConcept", "attribute": "value" }
@@ -96,16 +119,38 @@ For each mapping, provide the table row followed by an inline example showing th
 { "resourceType": "...", "element": "mapped-value" }
 ```
 
-(Repeat for each mapping row that benefits from an inline example)
+---
 
-### Unmappable Concepts
-List any source concepts with no adequate FHIR target, with explanation.
+## Unmappable Concepts
 
-### Structural Mismatches
-Note any source concepts that cannot be structurally mapped to FHIR while keeping semantic/narrative meaning intact, with explanation.
+| Concept | Explanation |
+|---------|-------------|
+| ...     | ...         |
 
-### Recommended Implementation Strategy
-Provide 1-3 sentences on the most implementable path given R4/R5 constraints.
+(Never omit this section. If nothing is unmappable, write "None identified.")
+
+---
+
+## Structural Mismatches
+
+| Problem | Details |
+|---------|---------|
+| ...     | ...     |
+
+(Never omit this section. If none exist, write "None identified.")
+
+---
+
+## Recommended Implementation Strategy
+
+2–3 sentences on the most implementable path given the R4/R5 constraints noted above.
+
+---
+
+## Sources
+
+- <url1>
+- <url2>
 ```
 ## Crosswalk: SEPIO → FHIR (R4/R5)
 
